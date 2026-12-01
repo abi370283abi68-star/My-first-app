@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>My Super App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #0f172a;
+      color: #ffffff;
+      overflow-x: hidden;
+    }
+
+    /* மெனு திரை */
+    #menu-screen {
+      padding: 15px;
+      text-align: center;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #1e293b;
+      padding: 15px;
+      border-radius: 12px;
+      margin-bottom: 15px;
+      border: 1px solid #334155;
+    }
+
+    header h1 {
+      font-size: 20px;
+      color: #38bdf8;
+    }
+
+    header p {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .section-title {
+      text-align: left;
+      font-size: 16px;
+      font-weight: bold;
+      color: #facc15;
+      margin: 15px 0 10px 0;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 4px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .btn {
+      padding: 16px 8px;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    .tool {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+    }
+
+    .game {
+      background: linear-gradient(135deg, #e11d48, #f97316);
+    }
+
+    /* முழுத் திரை ஆப் வியூ (100% Full Screen) */
+    #app-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: none;
+      flex-direction: column;
+      background: #000000;
+      z-index: 9999;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1e293b;
+      padding: 10px 15px;
+      height: 50px;
+      border-bottom: 1px solid #334155;
+    }
+
+    .back-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    #app-title {
+      font-weight: bold;
+      color: #38bdf8;
+      font-size: 15px;
+    }
+
+    #app-frame {
+      width: 100%;
+      height: calc(100vh - 50px);
+      border: none;
+      background: #ffffff;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. முகப்புப் திரை -->
+  <div id="menu-screen">
+    <header>
+      <h1>🚀 My Super App 🎮</h1>
+      <p>எதைத் தொட்டாலும் உடனே இயங்கும்!</p>
+    </header>
+
+    <div class="section-title">🛠️ Tools (5)</div>
+    <div class="grid">
+      <button onclick="openApp('ecommerce.html', '🛒 E-Commerce')" class="btn tool">🛒 E-Commerce</button>
+      <button onclick="openApp('calculator.html', '🧮 Calculator')" class="btn tool">🧮 Calculator</button>
+      <button onclick="openApp('todolist.html', '📝 To-Do List')" class="btn tool">📝 To-Do List</button>
+      <button onclick="openApp('morning.html', '🌅 Morning App')" class="btn tool">🌅 Morning App</button>
+      <button onclick="openApp('diymaker.html', '🎨 DIY Maker')" class="btn tool">🎨 DIY Maker</button>
+    </div>
+
+    <div class="section-title">🎮 Games (7)</div>
+    <div class="grid">
+      <button onclick="openApp('3dgame.html', '🧊 3D Game')" class="btn game">🧊 3D Game</button>
+      <button onclick="openApp('3dgalaxy.html', '🌌 3D Galaxy')" class="btn game">🌌 3D Galaxy</button>
+      <button onclick="openApp('snake.html', '🐍 Snake Game')" class="btn game">🐍 Snake Game</button>
+      <button onclick="openApp('housemaking.html', '🏠 House Making')" class="btn game">🏠 House Making</button>
+      <button onclick="openApp('tictactoe.html', '❌⭕ Tic Tac Toe')" class="btn game">❌⭕ Tic Tac Toe</button>
+      <button onclick="openApp('carrace.html', '🏎️ Car Race')" class="btn game">🏎️ Car Race</button>
+      <button onclick="openApp('brainquiz.html', '🧠 Brain Quiz')" class="btn game">🧠 Brain Quiz</button>
+    </div>
+  </div>
+
+  <!-- 2. முழுத் திரை ஆப் -->
+  <div id="app-screen">
+    <div class="top-bar">
+      <button onclick="closeApp()" class="back-btn">⬅️ பின்னால் (Home)</button>
+      <span id="app-title">App Name</span>
+    </div>
+    <iframe id="app-frame" src=""></iframe>
+  </div>
+
+  <script>
+    function openApp(fileName, title) {
+      document.getElementById('menu-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'flex';
+      document.getElementById('app-title').innerText = title;
+      document.getElementById('app-frame').src = fileName;
+    }
+
+    function closeApp() {
+      document.getElementById('app-frame').src = '';
+      document.getElementById('app-screen').style.display = 'none';
+      document.getElementById('menu-screen').style.display = 'block';
+    }
+  </script>
+<!-- 3D Galaxy & Welcome Music (12app-க்கான சுருக்கமான கோடு) -->
+<canvas id="gCanvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;background:#000;touch-action:none;"></canvas>
+<div style="position:fixed;bottom:15px;right:15px;display:flex;gap:8px;z-index:99;">
+    <button id="gSnd" onclick="gToggleSnd()" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid #fff;border-radius:50%;width:40px;height:40px;">🔇</button>
+    <button onclick="gBlast()" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid #fff;border-radius:50%;width:40px;height:40px;">💥</button>
+    <button onclick="gTheme=(gTheme+1)%gCols.length;gBlast()" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid #fff;border-radius:50%;width:40px;height:40px;">🎨</button>
+</div>
+
+<script>
+const gc=document.getElementById('gCanvas'),gx=gc.getContext('2d');
+let gw=gc.width=innerWidth||360,gh=gc.height=innerHeight||640,gAc=null,gSndOn=false,gTmr=null,gIdx=0;
+const gNotes=[261.63,329.63,392,523.25,659.25,587.33,392,329.63];
+const gCols=[['#fff','#fa4','#f6a','#4af','#a6f'],['#fff','#f06','#83e','#38f','#0fd'],['#fff','#0fd','#0bf','#fe4','#95e']];
+let gTheme=0,gStars=[],gAx=0.5,gAy=0,gDrag=false,gLx=0,gLy=0;
+
+function gTone(f,d,v){try{if(!gAc)gAc=new(AudioContext||webkitAudioContext)();if(gAc.state==='suspended')gAc.resume();const o=gAc.createOscillator(),g=gAc.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.01,gAc.currentTime);g.gain.linearRampToValueAtTime(v,gAc.currentTime+0.08);g.gain.exponentialRampToValueAtTime(0.001,gAc.currentTime+d);o.connect(g);g.connect(gAc.destination);o.start();o.stop(gAc.currentTime+d);}catch(e){}}
+function gToggleSnd(){if(!gSndOn){gSndOn=true;document.getElementById('gSnd').innerText='🔊';[261.63,329.63,392,523.25].forEach((n,i)=>setTimeout(()=>gTone(n,0.8,0.45),i*200));gTmr=setInterval(()=>{if(gSndOn){gTone(gNotes[gIdx],1.3,0.3);gIdx=(gIdx+1)%gNotes.length;}},900);}else{gSndOn=false;clearInterval(gTmr);document.getElementById('gSnd').innerText='🔇';}}
+
+function gInit(){gStars=[];const rMax=Math.min(gw,gh)*0.48;for(let i=0;i<1800;i++){const r=Math.pow(Math.random(),1.5)*rMax,a=((i%5)/5)*Math.PI*2+r*0.016+(Math.random()-0.5)*0.6;const ox=Math.cos(a)*r,oy=(Math.random()-0.5)*r*0.16,oz=Math.sin(a)*r;gStars.push({ox,oy,oz,x:ox,y:oy,z:oz,vx:0,vy:0,vz:0,s:Math.random()*2+0.7,c:i%5});}}
+gInit();
+function gBlast(){if(!gSndOn)gToggleSnd();gStars.forEach(s=>{s.vx+=(Math.random()-0.5)*45;s.vy+=(Math.random()-0.5)*45;s.vz+=(Math.random()-0.5)*45;});}
+
+window.addEventListener('pointerdown',e=>{if(!gSndOn)gToggleSnd();gDrag=true;gLx=e.clientX;gLy=e.clientY;});
+window.addEventListener('pointermove',e=>{if(!gDrag)return;gAy+=(e.clientX-gLx)*0.007;gAx+=(e.clientY-gLy)*0.007;gLx=e.clientX;gLy=e.clientY;});
+window.addEventListener('pointerup',()=>gDrag=false);
+
+(function gLoop(){
+    if(innerWidth>0&&gc.width!==innerWidth){gw=gc.width=innerWidth;gh=gc.height=innerHeight;gInit();}
+    gx.fillStyle='rgba(0,0,0,0.25)';gx.fillRect(0,0,gw,gh);
+    if(!gDrag)gAy+=0.005;
+    const cy=Math.cos(gAy),sy=Math.sin(gAy),cx=Math.cos(gAx),sx=Math.sin(gAx),cols=gCols[gTheme];
+    for(let s of gStars){
+        s.vx=(s.vx+(s.ox-s.x)*0.04)*0.88;s.vy=(s.vy+(s.oy-s.y)*0.04)*0.88;s.vz=(s.vz+(s.oz-s.z)*0.04)*0.88;
+        s.x+=s.vx;s.y+=s.vy;s.z+=s.vz;
+        let x1=s.x*cy-s.z*sy,z1=s.z*cy+s.x*sy,y2=s.y*cx-z1*sx,z2=z1*cx+s.y*sx,sc=400/(400+z2+300);
+        if(sc>0){gx.beginPath();gx.arc(gw/2+x1*sc,gh/2+y2*sc,s.s*sc,0,6.28);gx.fillStyle=cols[s.c];gx.fill();}
+    }
+    gx.save();gx.font='bold 22px sans-serif';gx.textAlign='center';gx.fillStyle='#fff';gx.shadowColor='#a6f';gx.shadowBlur=12;gx.fillText('✨ WELCOME ✨',gw/2,42);gx.restore();
+    requestAnimationFrame(gLoop);
+})();
+</script>
+
+</body>
+</html>
