@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>மூளைக்கு வேலை - Brain Quiz Game</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e272e;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .quiz-container {
+            background-color: #2f3640;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        h1 {
+            color: #00a8ff;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+        .question {
+            font-size: 20px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        button {
+            background-color: #353b48;
+            color: #ffffff;
+            border: 2px solid #00a8ff;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background-color: #00a8ff;
+            color: #1e272e;
+            font-weight: bold;
+        }
+        .correct {
+            background-color: #4cd137 !important;
+            border-color: #4cd137 !important;
+            color: #1e272e !important;
+        }
+        .wrong {
+            background-color: #e84118 !important;
+            border-color: #e84118 !important;
+        }
+        #score-area {
+            display: none;
+        }
+        .restart-btn {
+            background-color: #fbc531;
+            color: #1e272e;
+            border: none;
+            font-weight: bold;
+            margin-top: 20px;
+            padding: 12px 25px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>🧠 மூளைக்கு வேலை (Brain Quiz)</h1>
+    
+    <div id="game-area">
+        <div class="question" id="question-text">கேள்வி இங்கே வரும்...</div>
+        <div class="options" id="options-container"></div>
+        <p id="progress" style="margin-top: 20px; color: #dcdde1;">கேள்வி 1 / 5</p>
+    </div>
+
+    <div id="score-area">
+        <h2>ஆட்டம் முடிந்தது! 🎉</h2>
+        <p id="final-score" style="font-size: 22px; margin: 20px 0;"></p>
+        <button class="restart-btn" onclick="startGame()">மீண்டும் விளையாடு</button>
+    </div>
+</div>
+
+<script>
+    // கேள்விகள் மற்றும் பதில்கள் (இங்கே நீங்கள் புதிய கேள்விகளைச் சேர்க்கலாம்)
+    const quizData = [
+        {
+            question: "1. ஒரு கூடையில 5 ஆப்பிள் இருக்கு. நீங்க அதுல இருந்து 3 ஆப்பிள் எடுத்தா, உங்க கிட்ட எத்தனை ஆப்பிள் இருக்கும்?",
+            options: ["2 ஆப்பிள்", "3 ஆப்பிள்", "5 ஆப்பிள்", "0 ஆப்பிள்"],
+            answer: "3 ஆப்பிள்"
+        },
+        {
+            question: "2. எதை உடைக்காமல் பயன்படுத்தவே முடியாது?",
+            options: ["கண்ணாடி", "முட்டை", "பூட்டு", "தேங்காய்"],
+            answer: "முட்டை"
+        },
+        {
+            question: "3. வரிசையில் அடுத்து வரும் எண் எது? 2, 6, 12, 20, ?",
+            options: ["28", "30", "32", "24"],
+            answer: "30"
+        },
+        {
+            question: "4. எந்த மாதத்தில் 28 நாட்கள் உள்ளன?",
+            options: ["பிப்ரவரி மட்டும்", "எல்லா மாதங்களிலும்", "ஜனவரி", "டிசம்பர்"],
+            answer: "எல்லா மாதங்களிலும்"
+        },
+        {
+            question: "5. உங்களுக்குச் சொந்தமானது, ஆனால் உங்களை விட மற்றவர்கள்தான் அதை அதிகம் பயன்படுத்துவார்கள். அது என்ன?",
+            options: ["உங்கள் பணம்", "உங்கள் போன்", "உங்கள் பெயர்", "உங்கள் வீடு"],
+            answer: "உங்கள் பெயர்"
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+
+    const questionText = document.getElementById("question-text");
+    const optionsContainer = document.getElementById("options-container");
+    const progressText = document.getElementById("progress");
+    const gameArea = document.getElementById("game-area");
+    const scoreArea = document.getElementById("score-area");
+    const finalScore = document.getElementById("final-score");
+
+    function startGame() {
+        currentQuestion = 0;
+        score = 0;
+        gameArea.style.display = "block";
+        scoreArea.style.display = "none";
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        const current = quizData[currentQuestion];
+        questionText.innerText = current.question;
+        progressText.innerText = `கேள்வி ${currentQuestion + 1} / ${quizData.length}`;
+        optionsContainer.innerHTML = "";
+
+        current.options.forEach(option => {
+            const button = document.createElement("button");
+            button.innerText = option;
+            button.onclick = () => checkAnswer(button, option, current.answer);
+            optionsContainer.appendChild(button);
+        });
+    }
+
+    function checkAnswer(selectedButton, selectedOption, correctAnswer) {
+        const allButtons = optionsContainer.querySelectorAll("button");
+        allButtons.forEach(btn => btn.disabled = true);
+
+        if (selectedOption === correctAnswer) {
+            selectedButton.classList.add("correct");
+            score++;
+        } else {
+            selectedButton.classList.add("wrong");
+            allButtons.forEach(btn => {
+                if (btn.innerText === correctAnswer) {
+                    btn.classList.add("correct");
+                }
+            });
+        }
+
+        setTimeout(() => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showScore();
+            }
+        }, 1200);
+    }
+
+    function showScore() {
+        gameArea.style.display = "none";
+        scoreArea.style.display = "block";
+        finalScore.innerText = `உங்கள் மதிப்பெண்: ${score} / ${quizData.length}`;
+    }
+
+    startGame();
+</script>
+
+</body>
+</html>

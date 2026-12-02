@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Snake Game Samsung</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #121212;
+            color: white;
+            font-family: sans-serif;
+            margin: 0;
+            overflow: hidden;
+        }
+        .header {
+            display: flex;
+            gap: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .settings {
+            margin-bottom: 10px;
+            display: flex;
+            gap: 8px;
+        }
+        select, button.option-btn {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #4CAF50;
+            background-color: #222;
+            color: white;
+            font-size: 13px;
+        }
+        canvas {
+            border: 3px solid #4CAF50;
+            background-color: #000;
+            width: 304px;
+            height: 304px;
+        }
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(3, 64px);
+            grid-template-rows: repeat(3, 64px);
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .btn {
+            background-color: #262626;
+            color: white;
+            border: 2px solid #4CAF50;
+            border-radius: 12px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn:active {
+            background-color: #4CAF50;
+            color: black;
+        }
+        .up { grid-column: 2; grid-row: 1; }
+        .left { grid-column: 1; grid-row: 2; }
+        .pause-btn { 
+            grid-column: 2; 
+            grid-row: 2; 
+            font-size: 18px; 
+            border-color: #FFD700;
+            color: #FFD700;
+        }
+        .right { grid-column: 3; grid-row: 2; }
+        .down { grid-column: 2; grid-row: 3; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>ஸ்கோர்: <span id="score">0</span></div>
+        <div style="color: #FFD700;">ஹை ஸ்கோர்: <span id="highScore">0</span></div>
+    </div>
+
+    <div class="settings">
+        <select id="difficulty" onchange="changeSpeed()">
+            <option value="180">Easy</option>
+            <option value="130" selected>Medium</option>
+            <option value="80">Hard</option>
+        </select>
+        <button class="option-btn" id="wallToggle" onclick="toggleWall()">🧱 Wall: ON</button>
+    </div>
+
+    <canvas id="gameCanvas" width="304" height="304"></canvas>
+
+    <div class="controls">
+        <div class="btn up" onclick="setDir('UP')">▲</div>
+        <div class="btn left" onclick="setDir('LEFT')">◀</div>
+        <div class="btn pause-btn" id="pauseBtn" onclick="togglePause()">⏸</div>
+        <div class="btn right" onclick="setDir('RIGHT')">▶</div>
+        <div class="btn down" onclick="setDir('DOWN')">▼</div>
+    </div>
+
+    <script>
+        var canvas = document.getElementById("gameCanvas");
+        var ctx = canvas.getContext("2d");
+        var scoreElement = document.getElementById("score");
+        var highScoreElement = document.getElementById("highScore");
+
+        var box = 16; // 304 / 16 = 19 கட்டங்கள்
+        var score = 0;
+        var highScore = 0;
+
+        try {
+            highScore = localStorage.getItem("snakeHighScore") || 0;
+        } catch(e) {}
+        highScoreElement.innerHTML = highScore;
+
+        var snake = [{ x: 9 * box, y: 9 * box }];
+        var food = {
+            x: Math.floor(Math.random() * 18) * box,
+            y: Math.floor(Math.random() * 18) * box
+        };
+        var direction = "";
+        var speed = 130;
+        var wallMode = true;
+        var isPaused = false;
+        var game = null;
+
+        function toggleWall() {
+            wallMode = !wallMode;
+            var btn = document.getElementById("wallToggle");
+            btn.innerHTML = wallMode ? "🧱 Wall: ON" : "🌀 Wall: OFF";
+            canvas.style.borderStyle = wallMode ? "solid" : "dashed";
+        }
+
+        function togglePause() {
+            if (direction === "") return;
+            isPaused = !isPaused;
+            var pauseBtn = document.getElementById("pauseBtn");
+            if (isPaused) {
+                pauseBtn.innerHTML = "▶";
+                ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = "#FFD700";
+                ctx.font = "bold 24px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
+            } else {
+                pauseBtn.innerHTML = "⏸";
+            }
+        }
+
+        function changeSpeed() {
+            speed = parseInt(document.getElementById("difficulty").value);
+            clearInterval(game);
+            game = setInterval(draw, speed);
+        }
+
+        function setDir(newDir) {
+            if (isPaused) return;
+            if (newDir == "LEFT" && direction != "RIGHT") direction = "LEFT";
+            else if (newDir == "UP" && direction != "DOWN") direction = "UP";
+            else if (newDir == "RIGHT" && direction != "LEFT") direction = "RIGHT";
+            else if (newDir == "DOWN" && direction != "UP") direction = "DOWN";
+        }
+
+        function collision(head, array) {
+            for (var i = 0; i < array.length; i++) {
+                var item = array.slice(i, i + 1).pop();
+                if (head.x == item.x && head.y == item.y) return true;
+            }
+            return false;
+        }
+
+        function draw() {
+            if (isPaused) return;
+
+            ctx.fillStyle = "black";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (var i = 0; i < snake.length; i++) {
+                var part = snake.slice(i, i + 1).pop();
+                ctx.fillStyle = (i == 0) ? "#4CAF50" : "#8BC34A";
+                ctx.fillRect(part.x, part.y, box, box);
+                ctx.strokeStyle = "black";
+                ctx.strokeRect(part.x, part.y, box, box);
+            }
+
+            ctx.fillStyle = "#FF5252";
+            ctx.fillRect(food.x, food.y, box, box);
+
+            var head = snake.slice(0, 1).pop();
+            var snakeX = head.x;
+            var snakeY = head.y;
+
+            if (direction == "LEFT") snakeX -= box;
+            if (direction == "UP") snakeY -= box;
+            if (direction == "RIGHT") snakeX += box;
+            if (direction == "DOWN") snakeY += box;
+
+            if (!wallMode) {
+                if (snakeX < 0) snakeX = canvas.width - box;
+                else if (snakeX >= canvas.width) snakeX = 0;
+                if (snakeY < 0) snakeY = canvas.height - box;
+                else if (snakeY >= canvas.height) snakeY = 0;
+            }
+
+            if (snakeX == food.x && snakeY == food.y) {
+                score++;
+                scoreElement.innerHTML = score;
+                if (score > highScore) {
+                    highScore = score;
+                    highScoreElement.innerHTML = highScore;
+                    try { localStorage.setItem("snakeHighScore", highScore); } catch(e) {}
+                }
+                food = {
+                    x: Math.floor(Math.random() * 18) * box,
+                    y: Math.floor(Math.random() * 18) * box
+                };
+            } else {
+                snake.pop();
+            }
+
+            var newHead = { x: snakeX, y: snakeY };
+            var hitWall = wallMode && (snakeX < 0 || snakeX >= canvas.width || snakeY < 0 || snakeY >= canvas.height);
+
+            if (hitWall || (direction !== "" && collision(newHead, snake))) {
+                clearInterval(game);
+                alert("கேம் ஓவர்! ஸ்கோர்: " + score);
+                location.reload();
+                return;
+            }
+
+            snake.unshift(newHead);
+        }
+
+        game = setInterval(draw, speed);
+    </script>
+
+</body>
+</html>

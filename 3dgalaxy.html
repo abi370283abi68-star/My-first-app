@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Galaxy 360</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+        }
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        .btn {
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+            border: 1px solid #fff;
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="galaxyCanvas"></canvas>
+
+<div class="controls">
+    <button class="btn" id="soundBtn" onclick="toggleSound()">🔇</button>
+    <button class="btn" onclick="scatterAll()">💥</button>
+    <button class="btn" onclick="changeColor()">🎨</button>
+    <button class="btn" onclick="zoomOut()">-</button>
+    <button class="btn" onclick="zoomIn()">+</button>
+</div>
+
+<script>
+    const canvas = document.getElementById('galaxyCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = canvas.width = window.innerWidth || 360;
+    let height = canvas.height = window.innerHeight || 640;
+
+    // --- 1. ஆஃப்லைன் இசை (Welcome Sound) ---
+    let audioCtx = null;
+    let soundOn = false;
+    let musicTimer = null;
+    const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 587.33, 392.00, 329.63];
+    let nIdx = 0;
+
+    function playTone(freq, dur, vol) {
+        try {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AC();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.value = freq;
+
+            gain.gain.setValueAtTime(0.01, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + dur);
+        } catch (err) {}
+    }
+
+    function startSound() {
+        if (soundOn) return;
+        soundOn = true;
+        document.getElementById('soundBtn').innerText = '🔊';
+        playTone(261.63, 0.8, 0.5);
+        setTimeout(() => playTone(329.63, 0.8, 0.5), 200);
+        setTimeout(() => playTone(392.00, 0.8, 0.5), 400);
+        setTimeout(() => playTone(523.25, 1.2, 0.6), 600);
+
+        musicTimer = setInterval(() => {
+            if (soundOn) {
+                playTone(notes[nIdx], 1.3, 0.35);
+                nIdx = (nIdx + 1) % notes.length;
+            }
+        }, 900);
+    }
+
+    function toggleSound() {
+        if (!soundOn) {
+            startSound();
+        } else {
+            soundOn = false;
+            clearInterval(musicTimer);
+            document.getElementById('soundBtn').innerText = '🔇';
+        }
+    }
+
+    // --- 2. 3D Galaxy உருவாக்கம் ---
+    const themes = [
+        ['#ffffff', '#ffaa44', '#ff66aa', '#44aaff', '#aa66ff'],
+        ['#ffffff', '#ff006e', '#8338ec', '#3a86ff', '#00f5d4'],
+        ['#ffffff', '#00f5d4', '#00bbf9', '#fee440', '#9b5de5'],
+        ['#ffffff', '#ff5400', '#ffbd00', '#ff0054', '#9e0059']
+    ];
+    let themeIdx = 0;
+
+    let stars = [];
+    const numStars = 2200;
+    const branches = 5;
+
+    function buildGalaxy() {
+        stars = [];
+        const maxR = Math.min(width, height) * 0.48;
+        for (let i = 0; i < numStars; i++) {
+            const ratio = Math.pow(Math.random(), 1.5);
+            const radius = ratio * maxR;
+            const branchAngle = ((i % branches) / branches) * Math.PI * 2;
+            const spinAngle = radius * 0.016;
+            const angle = branchAngle + spinAngle + (Math.random() - 0.5) * 0.6;
+
+            const ox = Math.cos(angle) * radius;
+            const oy = (Math.random() - 0.5) * (radius * 0.16);
+            const oz = Math.sin(angle) * radius;
+
+            stars.push({
+                ox: ox, oy: oy, oz: oz,
+                x: ox, y: oy, z: oz,
+                vx: 0, vy: 0, vz: 0,
+                size: Math.random() * 2.2 + 0.7,
+                colorIdx: Math.floor(Math.random() * 5)
+            });
+        }
+    }
+    buildGalaxy();
+
+    window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        buildGalaxy();
+    });
+
+    function scatterAll() {
+        if (!soundOn) startSound();
+        playTone(587.33, 0.7, 0.5);
+        for (let i = 0; i < stars.length; i++) {
+            stars[i].vx += (Math.random() - 0.5) * 45;
+            stars[i].vy += (Math.random() - 0.5) * 45;
+            stars[i].vz += (Math.random() - 0.5) * 45;
+        }
+    }
+
+    function changeColor() {
+        themeIdx = (themeIdx + 1) % themes.length;
+        scatterAll();
+    }
+
+    let zoom = 1.0;
+    function zoomIn() { zoom = Math.min(zoom + 0.3, 3.0); }
+    function zoomOut() { zoom = Math.max(zoom - 0.3, 0.4); }
+
+    let angleX = 0.5;
+    let angleY = 0;
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+        if (!soundOn) startSound();
+        else playTone(700 + Math.random() * 400, 0.25, 0.2);
+
+        isDragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        scatterNear(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        angleY += dx * 0.007;
+        angleX += dy * 0.007;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        scatterNear(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('pointerup', () => {
+        isDragging = false;
+    });
+
+    function scatterNear(tx, ty) {
+        const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+        const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+        const fov = 400;
+
+        for (let i = 0; i < stars.length; i++) {
+            const s = stars[i];
+            let x1 = s.x * cosY - s.z * sinY;
+            let z1 = s.z * cosY + s.x * sinY;
+            let y2 = s.y * cosX - z1 * sinX;
+            let z2 = z1 * cosX + s.y * sinX;
+
+            const scale = (fov / (fov + z2 + 300)) * zoom;
+            if (scale > 0) {
+                const sx = width / 2 + x1 * scale;
+                const sy = height / 2 + y2 * scale;
+                const dist = Math.hypot(sx - tx, sy - ty);
+                if (dist < 85) {
+                    s.vx += (Math.random() - 0.5) * 28;
+                    s.vy += (Math.random() - 0.5) * 28;
+                    s.vz += (Math.random() - 0.5) * 28;
+                }
+            }
+        }
+    }
+
+    function draw() {
+        if (window.innerWidth > 0 && canvas.width !== window.innerWidth) {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            buildGalaxy();
+        }
+
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        ctx.fillRect(0, 0, width, height);
+
+        if (!isDragging) {
+            angleY += 0.005;
+        }
+
+        const cosY = Math.cos(angleY);
+        const sinY = Math.sin(angleY);
+        const cosX = Math.cos(angleX);
+        const sinX = Math.sin(angleX);
+        const fov = 400;
+        const currentColors = themes[themeIdx];
+
+        for (let i = 0; i < stars.length; i++) {
+            const star = stars[i];
+
+            star.vx += (star.ox - star.x) * 0.04;
+            star.vy += (star.oy - star.y) * 0.04;
+            star.vz += (star.oz - star.z) * 0.04;
+
+            star.vx *= 0.88;
+            star.vy *= 0.88;
+            star.vz *= 0.88;
+
+            star.x += star.vx;
+            star.y += star.vy;
+            star.z += star.vz;
+
+            let x1 = star.x * cosY - star.z * sinY;
+            let z1 = star.z * cosY + star.x * sinY;
+            let y2 = star.y * cosX - z1 * sinX;
+            let z2 = z1 * cosX + star.y * sinX;
+
+            const scale = (fov / (fov + z2 + 300)) * zoom;
+
+            if (scale > 0) {
+                const screenX = width / 2 + x1 * scale;
+                const screenY = height / 2 + y2 * scale;
+
+                ctx.beginPath();
+                ctx.arc(screenX, screenY, star.size * scale, 0, Math.PI * 2);
+                ctx.fillStyle = currentColors[star.colorIdx];
+                ctx.fill();
+            }
+        }
+
+        // திரையின் மேல் பகுதியில் நேரடியாக WELCOME எழுத்து வரைதல்
+        ctx.save();
+        ctx.font = 'bold 26px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#aa66ff';
+        ctx.shadowBlur = 15;
+        ctx.fillText('✨ WELCOME ✨', width / 2, 48);
+
+        ctx.font = '13px sans-serif';
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffdd66';
+        ctx.fillText(soundOn ? '🔊 இசை ஒலிக்கிறது!' : '🔇 இசை கேட்க திரையைத் தொடவும்', width / 2, 72);
+        ctx.restore();
+
+        requestAnimationFrame(draw);
+    }
+
+    draw();
+</script>
+
+</body>
+</html>

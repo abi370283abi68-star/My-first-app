@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>காலை வணக்கம் செல்லம்!</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #87CEEB 0%, #FFF9C4 70%, #81C784 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .sun {
+            position: absolute;
+            top: 20px;
+            right: 25px;
+            font-size: 4rem;
+            animation: spin 15s linear infinite;
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        h1 {
+            color: #E65100;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px #FFF;
+        }
+
+        /* உங்கள் குரலை ரெக்கார்டு செய்யும் பட்டன் */
+        .record-panel {
+            background: #FFFFFF;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border: 2px solid #FF5722;
+        }
+
+        .rec-btn {
+            background-color: #D32F2F;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .rec-btn.recording {
+            background-color: #388E3C;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .rooster-box {
+            background: rgba(255, 255, 255, 0.9);
+            border: 5px solid #FFB300;
+            border-radius: 30px;
+            padding: 25px 40px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            transition: transform 0.1s;
+        }
+
+        .rooster-box:active {
+            transform: scale(0.95);
+        }
+
+        .rooster-container {
+            position: relative;
+            display: inline-block;
+            font-size: 6.5rem;
+        }
+
+        .wing {
+            position: absolute;
+            font-size: 3.5rem;
+            top: 30px;
+            left: 15px;
+            transform-origin: top right;
+        }
+
+        /* சேவல் குதிக்கும் மற்றும் இறக்கை அடிக்கும் அனிமேஷன் */
+        .flapping {
+            animation: jump 0.35s ease-in-out infinite alternate;
+        }
+
+        .flapping .wing {
+            animation: flapWing 0.18s ease-in-out infinite alternate;
+        }
+
+        @keyframes jump {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-25px); }
+        }
+
+        @keyframes flapWing {
+            0% { transform: rotate(0deg) scale(1); }
+            100% { transform: rotate(-55deg) scale(1.2); }
+        }
+
+        .speech-bubble {
+            margin-top: 20px;
+            background: #FFFFFF;
+            border: 3px solid #FF6F00;
+            border-radius: 20px;
+            padding: 15px 20px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #D84315;
+            max-width: 85%;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .tap-hint {
+            margin-top: 10px;
+            font-size: 1.1rem;
+            color: #33691E;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sun">☀️</div>
+    <h1>🌞 காலை நேர விளையாட்டு 🌞</h1>
+
+    <!-- பெற்றோர் குரலைப் பதிவு செய்யும் பகுதி -->
+    <div class="record-panel">
+        <button id="recordBtn" class="rec-btn" onclick="toggleRecording()">🎤 உங்கள் குரலை ரெக்கார்டு செய்ய</button>
+        <div id="recStatus" style="font-size: 0.85rem; color: #555; margin-top: 4px;">(முதலில் இதை அழுத்தி பேசி சேமிக்கவும்)</div>
+    </div>
+
+    <!-- சேவல் பகுதி -->
+    <div class="rooster-box" onclick="wakeUpBaby()">
+        <div class="rooster-container" id="rooster">
+            🐓
+            <span class="wing">🪶</span>
+        </div>
+        <div class="tap-hint">👆 சேவலைத் தொடுங்க செல்லம்!</div>
+    </div>
+
+    <div class="speech-bubble" id="messageBox">
+        சேவலைத் தொட்டால் பாட்டு பாடும்! 🎶
+    </div>
+
+    <script>
+        let isPlaying = false;
+        let mediaRecorder;
+        let audioChunks = [];
+        let recordedAudioUrl = null;
+        let isRecording = false;
+
+        // 1. உங்கள் குரலை ரெக்கார்டு செய்யும் வசதி
+        async function toggleRecording() {
+            const btn = document.getElementById('recordBtn');
+            const status = document.getElementById('recStatus');
+
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = event => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/mp3' });
+                        recordedAudioUrl = URL.createObjectURL(audioBlob);
+                        status.innerText = "✅ உங்கள் குரல் சேமிக்கப்பட்டது! இப்போது சேவலைத் தொடவும்.";
+                        status.style.color = "green";
+                    };
+
+                    mediaRecorder.start();
+                    isRecording = true;
+                    btn.innerText = "⏹️ நிறுத்து (Stop)";
+                    btn.classList.add('recording');
+                    status.innerText = "🔴 பேசுங்கள்: 'செல்லம் சேவல் கூவுது பாரு...'";
+                    status.style.color = "red";
+                } catch (err) {
+                    alert("மைக்ரோஃபோன் அனுமதி (Microphone Permission) தேவை! பிரவுசரில் Allow கொடுக்கவும்.");
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                btn.innerText = "🎤 மீண்டும் ரெக்கார்டு செய்ய";
+                btn.classList.remove('recording');
+            }
+        }
+
+        // 2. சேவலைத் தொடும்போது நடக்கும் நிகழ்வுகள்
+        function wakeUpBaby() {
+            if (isPlaying) return;
+            isPlaying = true;
+
+            const rooster = document.getElementById('rooster');
+            const messageBox = document.getElementById('messageBox');
+            const textToShow = "செல்லம்! சேவல் கூவுது பாரு... எழுந்துரு, எழுந்துரு, எழுந்துரு தங்கம்! குட் மார்னிங்! ஹேவ் எ நைஸ் டே செல்லம்... எழுந்துரிங்க!";
+
+            // சேவல் குதித்து இறக்கை அடிக்கத் தொடங்கும்
+            rooster.classList.add('flapping');
+            messageBox.innerText = "கொக்கரக்கோ... 🐓🎶\n" + textToShow;
+
+            // சேவல் கூவும் சத்தம்
+            playRoosterSound();
+
+            // 1.2 வினாடிகளுக்குப் பிறகு உங்கள் குரல் அல்லது கணினி குரல் ஒலிக்கும்
+            setTimeout(() => {
+                if (recordedAudioUrl) {
+                    const audio = new Audio(recordedAudioUrl);
+                    audio.play();
+                    audio.onended = stopAnimation;
+                } else {
+                    speakTamil(textToShow, stopAnimation);
+                }
+            }, 1200);
+        }
+
+        function stopAnimation() {
+            document.getElementById('rooster').classList.remove('flapping');
+            isPlaying = false;
+        }
+
+        // சேவல் கூவும் சத்தம்
+        function playRoosterSound() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const notes =;
+                const times = [0, 0.15, 0.3, 0.45, 0.75];
+                const durations = [0.15, 0.15, 0.15, 0.3, 0.4];
+
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + times[i]);
+                    
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime + times[i]);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + times[i] + durations[i]);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + times[i]);
+                    osc.stop(audioCtx.currentTime + times[i] + durations[i]);
+                });
+            } catch (e) {
+                console.log("Audio error:", e);
+            }
+        }
+
+        // கணினி குரல் (உங்கள் குரல் ரெக்கார்டு செய்யாத பட்சத்தில்)
+        function speakTamil(text, onEndCallback) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ta-IN';
+                utterance.rate = 0.9;
+                utterance.pitch = 1.2;
+                
+                utterance.onend = onEndCallback;
+                utterance.onerror = onEndCallback;
+                
+                window.speechSynthesis.speak(utterance);
+                
+                // ஒருவேளை பிரவுசர் குரலை ஆதரிக்கவில்லை என்றால் 5 வினாடியில் ஆட்டத்தை நிறுத்த
+                setTimeout(onEndCallback, 6000);
+            } else {
+                setTimeout(onEndCallback, 5000);
+            }
+        }
+    </script>
+
+</body>
+</html>

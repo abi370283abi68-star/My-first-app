@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: white;
+            font-family: sans-serif;
+            text-align: center;
+            margin: 0;
+            padding-top: 30px;
+        }
+        h1 {
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+        select {
+            padding: 8px 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            background: #222;
+            color: white;
+            border: 1px solid #4CAF50;
+            margin-bottom: 15px;
+        }
+        .status {
+            font-size: 20px;
+            color: #FFD700;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 95px);
+            grid-template-rows: repeat(3, 95px);
+            gap: 8px;
+            justify-content: center;
+        }
+        .cell {
+            background-color: #222;
+            border: 2px solid #4CAF50;
+            border-radius: 12px;
+            font-size: 45px;
+            font-weight: bold;
+            line-height: 95px;
+            cursor: pointer;
+        }
+        .x-color { color: #FF5252; }
+        .o-color { color: #00E5FF; }
+        .win-cell { background-color: #2E7D32; border-color: #FFD700; }
+        button {
+            margin-top: 20px;
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #4CAF50;
+            color: black;
+            border: none;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Tic-Tac-Toe</h1>
+
+    <select id="gameMode" onchange="resetGame()">
+        <option value="CPU">Vs Computer (போனுடன்)</option>
+        <option value="2P">2 Players (இருவர்)</option>
+    </select>
+
+    <div class="status" id="statusText">உங்கள் முறை (X)</div>
+
+    <div class="board">
+        <div class="cell" id="c0" onclick="makeMove(0)"></div>
+        <div class="cell" id="c1" onclick="makeMove(1)"></div>
+        <div class="cell" id="c2" onclick="makeMove(2)"></div>
+        <div class="cell" id="c3" onclick="makeMove(3)"></div>
+        <div class="cell" id="c4" onclick="makeMove(4)"></div>
+        <div class="cell" id="c5" onclick="makeMove(5)"></div>
+        <div class="cell" id="c6" onclick="makeMove(6)"></div>
+        <div class="cell" id="c7" onclick="makeMove(7)"></div>
+        <div class="cell" id="c8" onclick="makeMove(8)"></div>
+    </div>
+
+    <button onclick="resetGame()">🔄 மீண்டும் விளையாடு</button>
+
+    <script>
+        var board = ["", "", "", "", "", "", "", "", ""];
+        var current = "X";
+        var active = true;
+
+        var wins = [
+            "0,1,2", "3,4,5", "6,7,8",
+            "0,3,6", "1,4,7", "2,5,8",
+            "0,4,8", "2,4,6"
+        ];
+
+        function getVal(i) {
+            return board.slice(i, i + 1).pop();
+        }
+
+        function setVal(i, val) {
+            board.splice(i, 1, val);
+            var el = document.getElementById("c" + i);
+            el.innerHTML = val;
+            el.className = "cell " + (val === "X" ? "x-color" : "o-color");
+        }
+
+        function makeMove(idx) {
+            if (!active || getVal(idx) !== "") return;
+            var mode = document.getElementById("gameMode").value;
+            if (mode === "CPU" && current === "O") return;
+
+            setVal(idx, current);
+            if (checkWin() || checkDraw()) return;
+
+            current = (current === "X") ? "O" : "X";
+            updateStatus();
+
+            if (mode === "CPU" && current === "O" && active) {
+                setTimeout(cpuTurn, 350);
+            }
+        }
+
+        function cpuTurn() {
+            if (!active) return;
+            var move = findBest("O");
+            if (move === -1) move = findBest("X");
+            if (move === -1 && getVal(4) === "") move = 4;
+
+            if (move === -1) {
+                for (var i = 0; i < 9; i++) {
+                    if (getVal(i) === "") { move = i; break; }
+                }
+            }
+
+            if (move !== -1) {
+                setVal(move, "O");
+                if (checkWin() || checkDraw()) return;
+                current = "X";
+                updateStatus();
+            }
+        }
+
+        function findBest(p) {
+            for (var i = 0; i < wins.length; i++) {
+                var pArr = wins.slice(i, i + 1).pop().split(",");
+                var a = parseInt(pArr.slice(0, 1).pop());
+                var b = parseInt(pArr.slice(1, 2).pop());
+                var c = parseInt(pArr.slice(2, 3).pop());
+                if (getVal(a) === p && getVal(b) === p && getVal(c) === "") return c;
+                if (getVal(a) === p && getVal(c) === p && getVal(b) === "") return b;
+                if (getVal(b) === p && getVal(c) === p && getVal(a) === "") return a;
+            }
+            return -1;
+        }
+
+        function checkWin() {
+            for (var i = 0; i < wins.length; i++) {
+                var pArr = wins.slice(i, i + 1).pop().split(",");
+                var a = parseInt(pArr.slice(0, 1).pop());
+                var b = parseInt(pArr.slice(1, 2).pop());
+                var c = parseInt(pArr.slice(2, 3).pop());
+                var v = getVal(a);
+                if (v !== "" && v === getVal(b) && v === getVal(c)) {
+                    active = false;
+                    document.getElementById("c" + a).classList.add("win-cell");
+                    document.getElementById("c" + b).classList.add("win-cell");
+                    document.getElementById("c" + c).classList.add("win-cell");
+                    document.getElementById("statusText").innerHTML = "🎉 " + v + " வெற்றி பெற்றார்!";
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function checkDraw() {
+            for (var i = 0; i < 9; i++) {
+                if (getVal(i) === "") return false;
+            }
+            active = false;
+            document.getElementById("statusText").innerHTML = "🤝 ஆட்டம் சமநிலை (Draw)!";
+            return true;
+        }
+
+        function updateStatus() {
+            var mode = document.getElementById("gameMode").value;
+            if (mode === "CPU") {
+                document.getElementById("statusText").innerHTML = (current === "X") ? "உங்கள் முறை (X)" : "கணினி யோசிக்கிறது...";
+            } else {
+                document.getElementById("statusText").innerHTML = current + "-ன் முறை";
+            }
+        }
+
+        function resetGame() {
+            board = ["", "", "", "", "", "", "", "", ""];
+            current = "X";
+            active = true;
+            for (var i = 0; i < 9; i++) {
+                var el = document.getElementById("c" + i);
+                el.innerHTML = "";
+                el.className = "cell";
+            }
+            updateStatus();
+        }
+    </script>
+
+</body>
+</html>

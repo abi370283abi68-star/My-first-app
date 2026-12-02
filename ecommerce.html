@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>முழுமையான E-commerce தளம்</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+        }
+        header {
+            background-color: #232f3e;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-box {
+            text-align: center;
+            padding: 20px 10px 0 10px;
+        }
+        .search-box input {
+            width: 85%;
+            max-width: 450px;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .product-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+        .product-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 220px;
+        }
+        .product-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        .price {
+            color: #b12704;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        button {
+            background-color: #ffd814;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #f7ca00;
+        }
+        .cart-section {
+            background: white;
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        #cart-items {
+            list-style-type: none;
+            padding: 0;
+        }
+        #cart-items li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        /* + மற்றும் - பட்டன் வடிவமைப்பு */
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .qty-btn {
+            background-color: #e0e0e0;
+            padding: 4px 10px;
+            margin-top: 0;
+            font-size: 16px;
+        }
+        .remove-btn {
+            background-color: #ff4d4d;
+            color: white;
+            padding: 5px 10px;
+            font-size: 12px;
+            margin-top: 0;
+        }
+        /* டெலிவரி முகவரி படிவம் (Delivery Form) */
+        .address-form {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #f4f4f4;
+        }
+        .address-form input, .address-form textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        .order-btn {
+            width: 100%;
+            background-color: #ffa41c;
+            font-size: 16px;
+            padding: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h2>எனது ஆன்லைன் கடை</h2>
+        <div class="cart-info">
+            கூடை: <span id="cart-count">0</span> | மொத்தம்: ₹<span id="total-price">0</span>
+        </div>
+    </header>
+
+    <div class="search-box">
+        <input type="text" id="search-input" onkeyup="searchProducts()" placeholder="பொருட்களைத் தேடுங்கள்...">
+    </div>
+
+    <main class="product-container">
+        <div class="product-card">
+            <img src="https://picsum.photos" alt="ஸ்மார்ட் வாட்ச்">
+            <h3>ஸ்மார்ட் வாட்ச்</h3>
+            <p class="price">₹2,500</p>
+            <button onclick="addToCart('ஸ்மார்ட் வாட்ச்', 2500)">கூடையில் சேர்</button>
+        </div>
+
+        <div class="product-card">
+            <img src="https://picsum.photos" alt="ஹெட்போன்">
+            <h3>வயர்லெஸ் ஹெட்போன்</h3>
+            <p class="price">₹1,200</p>
+            <button onclick="addToCart('வயர்லெஸ் ஹெட்போன்', 1200)">கூடையில் சேர்</button>
+        </div>
+
+        <div class="product-card">
+            <img src="https://picsum.photos" alt="லேப்டாப் பேக்">
+            <h3>லேப்டாப் பேக்</h3>
+            <p class="price">₹800</p>
+            <button onclick="addToCart('லேப்டாப் பேக்', 800)">கூடையில் சேர்</button>
+        </div>
+
+        <div class="product-card">
+            <img src="https://picsum.photos" alt="மொபைல் ஸ்டாண்ட்">
+            <h3>மொபைல் ஸ்டாண்ட்</h3>
+            <p class="price">₹300</p>
+            <button onclick="addToCart('மொபைல் ஸ்டாண்ட்', 300)">கூடையில் சேர்</button>
+        </div>
+    </main>
+
+    <section class="cart-section">
+        <h3>உங்கள் கூடை (Your Cart)</h3>
+        <ul id="cart-items"></ul>
+
+        <!-- டெலிவரி முகவரி படிவம் -->
+        <div class="address-form">
+            <h3>டெலிவரி முகவரி (Delivery Address)</h3>
+            <input type="text" id="cust-name" placeholder="உங்கள் பெயர் (Name)">
+            <input type="tel" id="cust-phone" placeholder="மொபைல் எண் (Phone Number)">
+            <textarea id="cust-address" rows="3" placeholder="முழு முகவரி & பின்கோடு (Full Address & Pincode)"></textarea>
+            <button class="order-btn" onclick="checkout()">ஆர்டரை உறுதி செய் (Confirm Order)</button>
+        </div>
+    </section>
+
+    <script>
+        let cart = [];
+
+        // 1. பொருட்களைத் தேடுதல்
+        function searchProducts() {
+            const input = document.getElementById('search-input').value.toLowerCase();
+            const cards = document.getElementsByClassName('product-card');
+
+            for (let i = 0; i < cards.length; i++) {
+                const title = cards[i].getElementsByTagName('h3')[0].innerText.toLowerCase();
+                cards[i].style.display = title.includes(input) ? "" : "none";
+            }
+        }
+
+        // 2. கூடையில் சேர்த்தல் (ஏற்கனவே இருந்தால் எண்ணிக்கையை மட்டும் கூட்டும்)
+        function addToCart(productName, price) {
+            const existingItem = cart.find(item => item.name === productName);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ name: productName, price: price, quantity: 1 });
+            }
+            updateCartUI();
+        }
+
+        // 3. எண்ணிக்கையை மாற்றுதல் (+ / -)
+        function changeQuantity(index, change) {
+            cart[index].quantity += change;
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1); // 0 ஆனால் பட்டியலில் இருந்து நீக்கிவிடும்
+            }
+            updateCartUI();
+        }
+
+        // 4. பொருளை முழுமையாக நீக்குதல்
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        // 5. திரையைப் புதுப்பித்தல்
+        function updateCartUI() {
+            let totalCount = 0;
+            let totalPrice = 0;
+
+            const cartList = document.getElementById('cart-items');
+            cartList.innerHTML = '';
+
+            cart.forEach((item, index) => {
+                totalCount += item.quantity;
+                totalPrice += item.price * item.quantity;
+
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        <small>₹${item.price} x ${item.quantity} = ₹${item.price * item.quantity}</small>
+                    </div>
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="changeQuantity(${index}, -1)">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="qty-btn" onclick="changeQuantity(${index}, 1)">+</button>
+                        <button class="remove-btn" onclick="removeFromCart(${index})">நீக்கு</button>
+                    </div>
+                `;
+                cartList.appendChild(li);
+            });
+
+            document.getElementById('cart-count').innerText = totalCount;
+            document.getElementById('total-price').innerText = totalPrice;
+        }
+
+        // 6. முகவரியைச் சரிபார்த்து ஆர்டர் செய்தல்
+        function checkout() {
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+            const total = document.getElementById('total-price').innerText;
+
+            if (cart.length === 0) {
+                alert("உங்கள் கூடை காலியாக உள்ளது! முதலில் பொருட்களைச் சேர்க்கவும்.");
+                return;
+            }
+            if (name === "" || phone === "" || address === "") {
+                alert("அபிராமி, பெண்ணாடம், 7094576479 !");
+                return;
+            }
+
+            alert(`நன்றி ${name}!\nஉங்கள் ஆர்டர் வெற்றிகரமாகப் பதிவு செய்யப்பட்டது.\nமொத்த தொகை: ₹${total}\nடெலிவரி முகவரி: ${address}`);
+            
+            // அனைத்தையும் காலியாக்குதல்
+            cart = [];
+            document.getElementById('cust-name').value = "";
+            document.getElementById('cust-phone').value = "";
+            document.getElementById('cust-address').value = "";
+            updateCartUI();
+        }
+    </script>
+</body>
+</html>

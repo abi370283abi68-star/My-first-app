@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>டிரஸ்-அப் & ஃபேஸ் மேக்கர் கேம்</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        h1 {
+            color: #d63031;
+            text-shadow: 1px 1px 2px #fff;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .game-wrapper {
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            align-items: center;
+            justify-content: center;
+            max-width: 750px;
+        }
+        .character-stage {
+            background: #f1f2f6;
+            border: 4px solid #ff7675;
+            border-radius: 15px;
+            width: 260px;
+            height: 340px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 300px;
+        }
+        .control-group {
+            background: #ffeaa7;
+            padding: 10px 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .control-group span {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        button {
+            background: #e84393;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #fd79a8;
+            transform: scale(1.05);
+        }
+        .random-btn {
+            background: #0984e3;
+            padding: 12px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        .random-btn:hover {
+            background: #74b9ff;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>👗 அழகு பொம்மை டிரஸ்-அப் கேம் 🎨</h1>
+
+    <div class="game-wrapper">
+        <!-- உருவம் தெரியும் இடம் -->
+        <div class="character-stage" id="stage"></div>
+
+        <!-- மாற்றும் பட்டன்கள் -->
+        <div class="controls">
+            <div class="control-group">
+                <span>💇‍♀️ முடி (Hair)</span>
+                <button type="button" onclick="changePart('hair')">மாற்று ➔</button>
+            </div>
+            <div class="control-group">
+                <span>👀 கண்கள் (Eyes)</span>
+                <button type="button" onclick="changePart('eyes')">மாற்று ➔</button>
+            </div>
+            <div class="control-group">
+                <span>👃 மூக்கு (Nose)</span>
+                <button type="button" onclick="changePart('nose')">மாற்று ➔</button>
+            </div>
+            <div class="control-group">
+                <span>👄 வாய் (Mouth)</span>
+                <button type="button" onclick="changePart('mouth')">மாற்று ➔</button>
+            </div>
+            <div class="control-group">
+                <span>👗 உடை (Dress)</span>
+                <button type="button" onclick="changePart('dress')">மாற்று ➔</button>
+            </div>
+            <button type="button" class="random-btn" onclick="randomizeAll()">🎲 ரேண்டம் ஸ்டைல் (Random)</button>
+        </div>
+    </div>
+
+    <script>
+        const styles = {
+            hair: [
+                {
+                    back: '<path d="M55,100 Q50,220 40,250 L200,250 Q190,220 185,100 Z" fill="#2d3436"/>',
+                    front: '<path d="M65,90 Q120,20 175,90 Q150,55 120,65 Q90,55 65,90 Z" fill="#2d3436"/>'
+                },
+                {
+                    back: '<circle cx="120" cy="95" r="65" fill="#6c3428"/>',
+                    front: '<path d="M62,95 Q80,35 120,40 Q160,35 178,95 Q140,65 62,95 Z" fill="#6c3428"/>'
+                },
+                {
+                    back: '<circle cx="50" cy="110" r="25" fill="#d63031"/><circle cx="190" cy="110" r="25" fill="#d63031"/>',
+                    front: '<path d="M65,90 Q120,25 175,90 Q120,50 65,90 Z" fill="#d63031"/>'
+                },
+                {
+                    back: '<rect x="55" y="80" width="130" height="140" rx="40" fill="#f1c40f"/>',
+                    front: '<path d="M65,95 Q120,15 175,95 Q120,60 65,95 Z" fill="#f1c40f"/>'
+                }
+            ],
+            eyes: [
+                '<circle cx="98" cy="95" r="8" fill="#2d3436"/><circle cx="100" cy="93" r="3" fill="#fff"/><circle cx="142" cy="95" r="8" fill="#2d3436"/><circle cx="144" cy="93" r="3" fill="#fff"/>',
+                '<path d="M88,98 Q98,85 108,98" stroke="#2d3436" stroke-width="4" fill="none"/><path d="M132,98 Q142,85 152,98" stroke="#2d3436" stroke-width="4" fill="none"/>',
+                '<circle cx="98" cy="95" r="9" fill="#0984e3"/><circle cx="98" cy="95" r="4" fill="#000"/><circle cx="142" cy="95" r="9" fill="#0984e3"/><circle cx="142" cy="95" r="4" fill="#000"/>',
+                '<rect x="78" y="85" width="38" height="20" rx="5" fill="#000"/><rect x="124" y="85" width="38" height="20" rx="5" fill="#000"/><line x1="116" y1="92" x2="124" y2="92" stroke="#000" stroke-width="4"/>'
+            ],
+            nose: [
+                '<path d="M120,100 L116,112 L123,112" stroke="#d35400" stroke-width="3" fill="none"/>',
+                '<circle cx="120" cy="110" r="3.5" fill="#e17055"/>',
+                '<path d="M120,98 L125,112 L118,114" stroke="#d35400" stroke-width="2.5" fill="none"/>'
+            ],
+            mouth: [
+                '<path d="M105,128 Q120,142 135,128" stroke="#d63031" stroke-width="4" fill="none" stroke-linecap="round"/>',
+                '<path d="M105,126 Q120,148 135,126 Z" fill="#d63031"/>',
+                '<circle cx="120" cy="132" r="7" fill="#d63031"/>',
+                '<path d="M103,130 Q120,140 137,130 Q120,134 103,130" stroke="#e84393" stroke-width="5" fill="none"/>'
+            ],
+            dress: [
+                '<path d="M85,170 L155,170 L185,310 L55,310 Z" fill="#ff4757"/><circle cx="120" cy="200" r="6" fill="#fff"/><circle cx="120" cy="230" r="6" fill="#fff"/>',
+                '<path d="M80,170 L160,170 L165,230 L75,230 Z" fill="#1e90ff"/><path d="M75,230 L165,230 L180,310 L60,310 Z" fill="#2f3542"/>',
+                '<path d="M85,170 L155,170 L190,310 L50,310 Z" fill="#ffa502"/><path d="M85,170 L155,170 L145,210 L95,210 Z" fill="#2ed573"/>',
+                '<path d="M85,170 L155,170 L175,310 L65,310 Z" fill="#8e44ad"/><rect x="82" y="215" width="76" height="12" fill="#f1c40f"/>'
+            ]
+        };
+
+        let currentIndex = {
+            hair: 0,
+            eyes: 0,
+            nose: 0,
+            mouth: 0,
+            dress: 0
+        };
+
+        function renderCharacter() {
+            const h = styles.hair[currentIndex.hair];
+            const e = styles.eyes[currentIndex.eyes];
+            const n = styles.nose[currentIndex.nose];
+            const m = styles.mouth[currentIndex.mouth];
+            const d = styles.dress[currentIndex.dress];
+
+            const svgHTML = `
+                <svg width="240" height="320" viewBox="0 0 240 320" xmlns="http://w3.org">
+                    ${h.back}
+                    <rect x="105" y="140" width="30" height="35" fill="#ffccaa" />
+                    <circle cx="120" cy="100" r="55" fill="#ffccaa" />
+                    <circle cx="65" cy="105" r="10" fill="#ffccaa" />
+                    <circle cx="175" cy="105" r="10" fill="#ffccaa" />
+                    ${e}
+                    ${n}
+                    ${m}
+                    ${h.front}
+                    ${d}
+                </svg>
+            `;
+            document.getElementById('stage').innerHTML = svgHTML;
+        }
+
+        function changePart(part) {
+            currentIndex[part] = (currentIndex[part] + 1) % styles[part].length;
+            renderCharacter();
+        }
+
+        function randomizeAll() {
+            for (let part in currentIndex) {
+                currentIndex[part] = Math.floor(Math.random() * styles[part].length);
+            }
+            renderCharacter();
+        }
+
+        window.onload = renderCharacter;
+    </script>
+
+</body>
+</html>
